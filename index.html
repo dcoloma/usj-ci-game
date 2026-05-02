@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the Number</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 12px;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        h1 {
+            font-size: 1.3rem;
+            color: #e94560;
+            text-align: center;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .subtitle { text-align: center; font-size: 0.75rem; color: #555; margin-bottom: 32px; }
+        label { font-size: 0.8rem; color: #888; display: block; margin-bottom: 6px; }
+        input[type="number"] {
+            width: 100%; padding: 12px 16px;
+            background: #0f3460; border: 1px solid #1a4a8a;
+            border-radius: 6px; color: #e0e0e0;
+            font-family: inherit; font-size: 1.1rem;
+            outline: none; margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+        input[type="number"]:focus { border-color: #e94560; }
+        button {
+            width: 100%; padding: 12px;
+            background: #e94560; border: none; border-radius: 6px;
+            color: #fff; font-family: inherit; font-size: 1rem;
+            cursor: pointer; letter-spacing: 1px; transition: background 0.2s;
+        }
+        button:hover { background: #c73652; }
+        button:disabled { background: #444; cursor: default; }
+        .feedback { margin-top: 24px; text-align: center; min-height: 48px; }
+        .message { font-size: 1rem; margin-bottom: 6px; }
+        .message.too_low  { color: #f0a500; }
+        .message.too_high { color: #f0a500; }
+        .message.correct  { color: #00cc66; font-size: 1.2rem; }
+        .message.lost     { color: #e94560; }
+        .attempts { font-size: 0.75rem; color: #555; }
+        .new-game { margin-top: 16px; background: #0f3460; }
+        .new-game:hover { background: #1a4a8a; }
+        .footer { text-align: center; margin-top: 32px; font-size: 0.7rem; color: #333; }
+        a { color: #0f3460; text-decoration: none; }
+        a:hover { color: #e94560; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Guess the Number</h1>
+        <p class="subtitle">1 – 50 · 5 attempts</p>
+
+        <label for="guessInput">Your guess</label>
+        <input type="number" id="guessInput" min="1" max="50" placeholder="Enter a number…">
+        <button id="guessBtn">Guess</button>
+
+        <div class="feedback">
+            <div class="message" id="message"></div>
+            <div class="attempts" id="attemptsInfo"></div>
+        </div>
+
+        <button class="new-game" id="newGameBtn" style="display:none">New game</button>
+
+        <div class="footer"><a href="test.html">Run tests →</a></div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        const { maxAttempts } = GAME_CONFIG;
+        let currentGame = createGame(Math.floor(Math.random() * 50) + 1);
+
+        const input      = document.getElementById('guessInput');
+        const guessBtn   = document.getElementById('guessBtn');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const messageEl  = document.getElementById('message');
+        const attemptsEl = document.getElementById('attemptsInfo');
+
+        function updateAttemptsInfo() {
+            const left = maxAttempts - currentGame.attempts;
+            attemptsEl.textContent = currentGame.status === 'playing'
+                ? `${left} attempt${left !== 1 ? 's' : ''} remaining` : '';
+        }
+
+        function endGame(msg, cssClass) {
+            messageEl.textContent = msg;
+            messageEl.className = `message ${cssClass}`;
+            guessBtn.disabled = true;
+            input.disabled = true;
+            newGameBtn.style.display = 'block';
+            attemptsEl.textContent = '';
+        }
+
+        guessBtn.addEventListener('click', () => {
+            const guess = parseInt(input.value, 10);
+            if (isNaN(guess)) return;
+            try {
+                const result = makeGuess(currentGame, guess);
+                input.value = '';
+                if (result === 'correct') {
+                    endGame(`Correct! It was ${currentGame.secret} 🎉`, 'correct');
+                } else if (currentGame.status === 'lost') {
+                    endGame(`Game over — it was ${currentGame.secret}`, 'lost');
+                } else {
+                    messageEl.textContent = result === 'too_low' ? 'Too low ↑' : 'Too high ↓';
+                    messageEl.className = `message ${result}`;
+                    updateAttemptsInfo();
+                }
+            } catch (e) {
+                messageEl.textContent = e.message;
+                messageEl.className = 'message lost';
+            }
+        });
+
+        newGameBtn.addEventListener('click', () => {
+            currentGame = createGame(Math.floor(Math.random() * 50) + 1);
+            messageEl.textContent = '';
+            messageEl.className = 'message';
+            attemptsEl.textContent = '';
+            input.value = '';
+            input.disabled = false;
+            guessBtn.disabled = false;
+            newGameBtn.style.display = 'none';
+            input.focus();
+        });
+
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') guessBtn.click(); });
+        updateAttemptsInfo();
+    </script>
+</body>
+</html>

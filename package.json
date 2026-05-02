@@ -1,0 +1,12 @@
+{
+  "name": "usj-ci-game",
+  "version": "1.0.0",
+  "description": "CI/CD demo for USJ Software Quality — Guess the Number game",
+  "scripts": {
+    "test": "mocha tests.js"
+  },
+  "devDependencies": {
+    "chai": "^4.4.1",
+    "mocha": "^10.4.0"
+  }
+}

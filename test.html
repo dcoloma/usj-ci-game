@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tests — Guess the Number</title>
+    <link rel="stylesheet" href="https://unpkg.com/mocha@10/mocha.css">
+    <style>
+        body { font-family: 'Courier New', monospace; background: #1a1a2e; color: #e0e0e0; }
+        #mocha { background: #16213e; border-radius: 8px; margin: 20px; padding: 20px; }
+        #mocha h1 a { color: #e94560; }
+        .back { display: block; text-align: center; padding: 12px; font-size: 0.8rem; }
+        .back a { color: #e94560; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div id="mocha"></div>
+    <p class="back"><a href="index.html">← back to game</a></p>
+    <script src="https://unpkg.com/chai@4/chai.js"></script>
+    <script src="https://unpkg.com/mocha@10/mocha.js"></script>
+    <script>mocha.setup('bdd')</script>
+    <script src="game.js"></script>
+    <script src="tests.js"></script>
+    <script>mocha.run()</script>
+</body>
+</html>
